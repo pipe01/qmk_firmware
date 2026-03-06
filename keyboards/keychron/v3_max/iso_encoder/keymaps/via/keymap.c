@@ -16,6 +16,7 @@
 
 #include QMK_KEYBOARD_H
 #include "keychron_common.h"
+#include "rgb_matrix.h"
 
 enum layers {
     MAC_BASE,
@@ -71,6 +72,30 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!process_record_keychron_common(keycode, record)) {
         return false;
+    }
+    return true;
+}
+
+uint8_t key_colors[3][3] = {0};
+#define FIRST_KEY 13
+
+void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
+    uint8_t channel_id = data[1];
+    
+    switch (channel_id)
+    {
+    case 6:
+        memcpy(key_colors, &data[2], sizeof(key_colors));
+        break;
+    }
+}
+
+bool rgb_matrix_indicators_user(void) {
+
+    for (int i = 0; i < sizeof(key_colors) / sizeof(key_colors[0]); i++)
+    {
+        if (key_colors[i][0] != 0 || key_colors[i][1] != 0 || key_colors[i][2] != 0)
+            rgb_matrix_set_color(FIRST_KEY + i, key_colors[i][0], key_colors[i][1], key_colors[i][2]);
     }
     return true;
 }
